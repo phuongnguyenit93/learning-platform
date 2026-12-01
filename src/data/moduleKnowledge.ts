@@ -1,4 +1,4 @@
-import { BACKEND_API_BASE_URL } from './backendHealth';
+import { getBackendApiBaseUrl } from './backendHealth';
 import type { Language } from '../types/learning';
 
 export type KnowledgeDifficulty = 'BASIC' | 'INTERMEDIATE' | 'ADVANCED';
@@ -122,7 +122,7 @@ export async function fetchModuleMenu(
   moduleSlug: string, language: Language, signal: AbortSignal,
 ): Promise<DatabaseModuleMenu | null> {
   const response = await fetch(
-    `${BACKEND_API_BASE_URL}/modules/${encodeURIComponent(moduleSlug)}/menu?lang=${encodeURIComponent(language)}`,
+    `${getBackendApiBaseUrl()}/modules/${encodeURIComponent(moduleSlug)}/menu?lang=${encodeURIComponent(language)}`,
     { signal, cache: 'no-store', headers: { Accept: 'application/json' } },
   );
   if (response.status === 404) return null;
@@ -171,7 +171,7 @@ export async function fetchModuleKnowledgeLesson(
   signal: AbortSignal,
 ): Promise<DatabaseKnowledgeLesson | null> {
   const response = await fetch(
-    `${BACKEND_API_BASE_URL}/modules/${encodeURIComponent(moduleSlug)}/knowledge/${encodeURIComponent(chapterSlug)}/${encodeURIComponent(sectionSlug)}?lang=${encodeURIComponent(language)}`,
+    `${getBackendApiBaseUrl()}/modules/${encodeURIComponent(moduleSlug)}/knowledge/${encodeURIComponent(chapterSlug)}/${encodeURIComponent(sectionSlug)}?lang=${encodeURIComponent(language)}`,
     { signal, cache: 'no-store', headers: { Accept: 'application/json' } },
   );
   if (response.status === 404) return null;
@@ -194,7 +194,7 @@ export async function fetchModuleChapterInsights(
   moduleSlug: string, chapterSlug: string, language: Language, signal: AbortSignal,
 ): Promise<DatabaseChapterInsights | null> {
   const response = await fetch(
-    `${BACKEND_API_BASE_URL}/modules/${encodeURIComponent(moduleSlug)}/chapters/${encodeURIComponent(chapterSlug)}/insights?lang=${encodeURIComponent(language)}`,
+    `${getBackendApiBaseUrl()}/modules/${encodeURIComponent(moduleSlug)}/chapters/${encodeURIComponent(chapterSlug)}/insights?lang=${encodeURIComponent(language)}`,
     { signal, cache: 'no-store', headers: { Accept: 'application/json' } },
   );
   if (response.status === 404) return null;

@@ -1,4 +1,4 @@
-import { BACKEND_API_BASE_URL } from './backendHealth';
+import { getBackendApiBaseUrl } from './backendHealth';
 
 export interface ModuleCore {
   id: number;
@@ -19,7 +19,7 @@ export async function fetchModuleCore(
   signal: AbortSignal,
 ): Promise<ModuleCore | null> {
   const response = await fetch(
-    `${BACKEND_API_BASE_URL}/modules/${encodeURIComponent(moduleSlug)}`,
+    `${getBackendApiBaseUrl()}/modules/${encodeURIComponent(moduleSlug)}`,
     { signal, cache: 'no-store', headers: { Accept: 'application/json' } },
   );
   if (response.status === 404) return null;

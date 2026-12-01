@@ -1,4 +1,4 @@
-import { BACKEND_API_BASE_URL } from './backendHealth';
+import { getBackendOrigin } from './backendHealth';
 import { getAuthCsrf } from './auth';
 import type { ModuleCatalogNode } from '../types/learning';
 
@@ -39,7 +39,7 @@ export interface EditedModule {
 
 export type GroupEditorTarget = { kind: 'create' } | { kind: 'edit'; group: AdminTreeNode };
 
-const adminUrl = `${new URL(BACKEND_API_BASE_URL).origin}/api/admin`;
+const adminUrl = (): string => `${getBackendOrigin()}/api/admin`;
 
 function invalid(message: string): never { throw new Error(message); }
 
@@ -55,7 +55,7 @@ function validateNode(value: unknown, depth = 0): value is AdminTreeNode {
 }
 
 export async function fetchAdminStructure(topicId: number, signal?: AbortSignal): Promise<AdminStructure> {
-  const response = await fetch(`${adminUrl}/topics/${topicId}/structure`, {
+  const response = await fetch(`${adminUrl()}/topics/${topicId}/structure`, {
     signal, cache: 'no-store', credentials: 'include', headers: { Accept: 'application/json' },
   });
   if (!response.ok) invalid(`Không tải được cấu trúc quản trị (HTTP ${response.status}).`);
@@ -72,7 +72,7 @@ export async function fetchAdminStructure(topicId: number, signal?: AbortSignal)
 
 async function mutate<T>(url: string, method: 'POST' | 'PUT', payload: object): Promise<T> {
   const csrf = await getAuthCsrf();
-  const response = await fetch(`${adminUrl}${url}`, {
+  const response = await fetch(`${adminUrl()}${url}`, {
     method, cache: 'no-store', credentials: 'include',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', [csrf.headerName]: csrf.token },
     body: JSON.stringify(payload),

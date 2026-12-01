@@ -1,4 +1,4 @@
-import { BACKEND_API_BASE_URL } from './backendHealth';
+import { getBackendApiBaseUrl } from './backendHealth';
 import { fetchLearningTopics } from './learningCatalog';
 import type { ModuleCatalog, ModuleCatalogNode } from '../types/learning';
 
@@ -45,7 +45,7 @@ export async function fetchTopicStructure(topicSlug: string, signal: AbortSignal
   const topic = topics.find((candidate) => candidate.slug === topicSlug);
   if (!topic) throw new Error(`Topic not found: ${topicSlug}`);
 
-  const response = await fetch(`${BACKEND_API_BASE_URL}/topics/${topic.id}/structure`, {
+  const response = await fetch(`${getBackendApiBaseUrl()}/topics/${topic.id}/structure`, {
     signal,
     cache: 'no-store',
     headers: { Accept: 'application/json' },

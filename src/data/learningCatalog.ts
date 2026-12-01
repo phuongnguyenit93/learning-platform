@@ -1,4 +1,4 @@
-import { BACKEND_API_BASE_URL } from './backendHealth';
+import { getBackendApiBaseUrl, getBackendOrigin } from './backendHealth';
 import { getAuthCsrf } from './auth';
 
 export interface LearningCategory {
@@ -93,7 +93,7 @@ function isTopicProgress(value: unknown, admin: boolean): value is TopicModulePr
 
 /** Exactly one aggregate SQL on the server for the full catalog, never per Topic. */
 export async function fetchTopicModuleProgress(signal: AbortSignal, admin: boolean): Promise<TopicModuleProgress[]> {
-  const apiRoot = admin ? `${new URL(BACKEND_API_BASE_URL).origin}/api/admin` : BACKEND_API_BASE_URL;
+  const apiRoot = admin ? `${getBackendOrigin()}/api/admin` : getBackendApiBaseUrl();
   const response = await fetch(`${apiRoot}/topics/progress`, {
     signal,
     cache: 'no-store',
@@ -112,7 +112,7 @@ export async function fetchTopicModuleProgress(signal: AbortSignal, admin: boole
 export async function fetchIncompleteModuleServiceNames(
   topicId: number, status: IncompleteModuleStatus, signal: AbortSignal,
 ): Promise<string[]> {
-  const endpoint = `${new URL(BACKEND_API_BASE_URL).origin}/api/admin/topics/${topicId}`
+  const endpoint = `${getBackendOrigin()}/api/admin/topics/${topicId}`
     + `/module-progress?status=${encodeURIComponent(status)}`;
   const response = await fetch(endpoint, {
     signal,
@@ -134,7 +134,7 @@ async function fetchList<T>(
   isItem: (value: unknown) => value is T,
   admin = false,
 ): Promise<T[]> {
-  const apiRoot = admin ? `${new URL(BACKEND_API_BASE_URL).origin}/api/admin` : BACKEND_API_BASE_URL;
+  const apiRoot = admin ? `${getBackendOrigin()}/api/admin` : getBackendApiBaseUrl();
   const response = await fetch(`${apiRoot}/${endpoint}`, {
     signal,
     cache: 'no-store',
@@ -175,7 +175,7 @@ export async function fetchLearningCatalog(signal: AbortSignal, admin = false): 
 
 async function adminMutation<T>(endpoint: string, method: 'POST' | 'PUT', body: object): Promise<T> {
   const csrf = await getAuthCsrf();
-  const response = await fetch(`${new URL(BACKEND_API_BASE_URL).origin}/api/admin/${endpoint}`, {
+  const response = await fetch(`${getBackendOrigin()}/api/admin/${endpoint}`, {
     method,
     credentials: 'include',
     cache: 'no-store',

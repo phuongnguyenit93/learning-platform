@@ -1,9 +1,9 @@
-import { BACKEND_API_BASE_URL } from './backendHealth';
+import { BACKEND_API_BASE_URL, getBackendOrigin } from './backendHealth';
 
 const BACKEND_ORIGIN = new URL(BACKEND_API_BASE_URL).origin;
-const AUTH_API_URL = `${BACKEND_ORIGIN}/api/auth`;
-
 export const GOOGLE_SIGN_IN_URL = `${BACKEND_ORIGIN}/oauth2/authorization/google`;
+export const getGoogleSignInUrl = (search?: string): string =>
+  `${getBackendOrigin(search)}/oauth2/authorization/google`;
 
 export interface AuthUser {
   id: number;
@@ -14,7 +14,7 @@ export interface AuthUser {
 }
 
 async function authRequest(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(`${AUTH_API_URL}${path}`, {
+  return fetch(`${getBackendOrigin()}/api/auth${path}`, {
     credentials: 'include',
     cache: 'no-store',
     ...init,

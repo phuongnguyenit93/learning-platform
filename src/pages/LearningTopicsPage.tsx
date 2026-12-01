@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { withDemoMode } from '../data/backendHealth';
 import {
   fetchLearningCatalog, fetchTopicModuleProgress,
   type IncompleteModuleStatus, type LearningTopic, type LearningTopicGroup, type TopicModuleProgress,
@@ -30,6 +31,7 @@ function TopicCard({
   topic,
   index,
   language,
+  search,
   onComingSoon,
   progress,
   progressFailed,
@@ -37,6 +39,7 @@ function TopicCard({
   topic: LearningTopic;
   index: number;
   language: 'vi' | 'en';
+  search: string;
   onComingSoon: (name: string, trigger: HTMLButtonElement) => void;
   progress?: TopicModuleProgress;
   progressFailed: boolean;
@@ -87,7 +90,7 @@ function TopicCard({
 
   if (available) {
     return (
-      <Link className="learning-topic-card" to={`/learning/${encodeURIComponent(topic.slug)}/knowledge`}>
+      <Link className="learning-topic-card" to={withDemoMode(`/learning/${encodeURIComponent(topic.slug)}/knowledge`, search)}>
         {content}
       </Link>
     );
@@ -104,6 +107,7 @@ function TopicCard({
 }
 
 export function LearningTopicsPage() {
+  const { search } = useLocation();
   const { language } = useLanguage();
   const { status: authStatus, user } = useAuth();
   const authPending = authStatus === 'loading';
@@ -291,6 +295,7 @@ export function LearningTopicsPage() {
                         topic={topic}
                         index={index}
                         language={language}
+                        search={search}
                         progress={stats}
                         progressFailed={progress.status === 'error'}
                         onComingSoon={(name, trigger) => {

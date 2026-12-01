@@ -1,4 +1,4 @@
-import { BACKEND_API_BASE_URL } from './backendHealth';
+import { getBackendApiBaseUrl } from './backendHealth';
 import type { Language, RoadmapDocument, RoadmapMilestone } from '../types/learning';
 
 type JsonObject = Record<string, unknown>;
@@ -36,7 +36,7 @@ export async function fetchModuleRoadmap(
   moduleSlug: string, language: Language, signal: AbortSignal,
 ): Promise<RoadmapDocument | null> {
   const response = await fetch(
-    `${BACKEND_API_BASE_URL}/modules/${encodeURIComponent(moduleSlug)}/roadmap?lang=${encodeURIComponent(language)}`,
+    `${getBackendApiBaseUrl()}/modules/${encodeURIComponent(moduleSlug)}/roadmap?lang=${encodeURIComponent(language)}`,
     { signal, cache: 'no-store', headers: { Accept: 'application/json' } },
   );
   if (response.status === 404) return null;

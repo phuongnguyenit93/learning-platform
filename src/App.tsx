@@ -13,6 +13,7 @@ import { OverviewPage } from './pages/OverviewPage';
 import { isTopicKnowledgePath } from './data/topicRoutes';
 import { useTopicBrandingIcon } from './data/useTopicBrandingIcon';
 import { TopicIndexRedirect } from './pages/TopicIndexRedirect';
+import { isDemoMode, withDemoMode } from './data/backendHealth';
 
 function LegacyMyCvRedirect() {
   const { search, hash } = useLocation();
@@ -25,13 +26,14 @@ function LegacyJavaProjectRedirect() {
 }
 
 export function App() {
-  const { pathname } = useLocation();
-  const topicIconSrc = useTopicBrandingIcon(pathname);
+  const { pathname, search } = useLocation();
+  const modeKey = isDemoMode(search) ? 'mysql' : 'oracle';
+  const topicIconSrc = useTopicBrandingIcon(pathname, search);
   const isModulePage = isTopicKnowledgePath(pathname);
   const isTopicsPage = pathname === '/learning' || pathname === '/learning/';
 
   return (
-    <div className={`app-shell${isModulePage ? ' app-shell--module-viewport' : ''}${isTopicsPage ? ' app-shell--topics-viewport' : ''}`}>
+    <div key={modeKey} className={`app-shell${isModulePage ? ' app-shell--module-viewport' : ''}${isTopicsPage ? ' app-shell--topics-viewport' : ''}`}>
       <PageMetadata topicIconSrc={topicIconSrc} />
       <Header topicIconSrc={topicIconSrc} />
       <Routes>
@@ -48,7 +50,7 @@ export function App() {
         </Route>
         <Route path="/about-me" element={<AboutMePage />} />
         <Route path="/my-cv" element={<LegacyMyCvRedirect />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to={withDemoMode('/', search)} replace />} />
       </Routes>
       <AiChatWidget />
     </div>

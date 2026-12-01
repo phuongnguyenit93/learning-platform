@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { withDemoMode } from '../data/backendHealth';
 import { topicKnowledgePath } from '../data/topicRoutes';
 import { calculateModulePickerPosition, type ModulePickerPosition } from '../data/modulePickerPosition';
 import { getCurrentUser } from '../data/auth';
@@ -283,6 +284,7 @@ function ModulePickerPopup({
 }) {
   const navigate = useNavigate();
   const { topicSlug = 'java' } = useParams();
+  const { search } = useLocation();
   const { language } = useLanguage();
   const groupName = formatCatalogName(group.name);
 
@@ -335,7 +337,7 @@ function ModulePickerPopup({
               className={`module-picker__item${active ? ' is-active' : ''}`}
               onClick={() => {
                 onClose();
-                navigate(topicKnowledgePath(topicSlug, routeId));
+                navigate(withDemoMode(topicKnowledgePath(topicSlug, routeId), search));
               }}
             >
               <span className="module-picker__sequence" aria-label={`Order ${sequence}`}>
@@ -652,6 +654,7 @@ function TreeNode({
 }: TreeNodeProps) {
   const navigate = useNavigate();
   const { topicSlug = 'java' } = useParams();
+  const { search } = useLocation();
   const hasChildren = node.children.length > 0;
   const terminalModuleGroup = isTerminalModuleGroup(node);
   const hasInlineChildren = hasChildren && !terminalModuleGroup;
@@ -795,7 +798,7 @@ function TreeNode({
 
   const navigateToModule = () => {
     if (isModule && node.routeId) {
-      navigate(topicKnowledgePath(topicSlug, node.routeId));
+      navigate(withDemoMode(topicKnowledgePath(topicSlug, node.routeId), search));
     }
   };
 
@@ -1141,7 +1144,7 @@ export function ModuleSidebar({
     }
 
     setKnowledgeSearchInput('');
-    navigate(`${topicKnowledgePath(topicSlug, document.moduleId)}?${params.toString()}`);
+    navigate(withDemoMode(`${topicKnowledgePath(topicSlug, document.moduleId)}?${params.toString()}`, search));
   };
 
   const displayedModuleCount = knowledgeSearchActive

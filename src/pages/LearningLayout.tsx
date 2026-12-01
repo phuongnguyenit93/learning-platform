@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useParams } from 'react-router-dom';
 import { topicKnowledgePath, topicOverviewPath } from '../data/topicRoutes';
+import { withDemoMode } from '../data/backendHealth';
 import { useLanguage } from '../state/LanguageContext';
 
 export function LearningLayout() {
@@ -25,20 +26,20 @@ export function LearningLayout() {
   return (
     <div className="java-learning">
       <nav className="java-section-nav" aria-label={language === 'vi' ? `Điều hướng ${topicSlug}` : `${topicSlug} navigation`}>
-        <NavLink className="java-section-nav__back" to="/learning">
+        <NavLink className="java-section-nav__back" to={withDemoMode('/learning', location.search)}>
           <span aria-hidden="true">←</span>
           {language === 'vi' ? 'Các chủ đề' : 'All topics'}
         </NavLink>
 
         <div className="java-section-nav__tabs">
           <NavLink
-            to={topicOverviewPath(topicSlug)}
+            to={withDemoMode(topicOverviewPath(topicSlug), location.search)}
             className={({ isActive }) => `java-section-nav__tab${isActive ? ' is-active' : ''}`}
           >
             Overview
           </NavLink>
           <NavLink
-            to={knowledgePath}
+            to={withDemoMode(knowledgePath, location.search)}
             className={({ isActive }) => `java-section-nav__tab${isActive ? ' is-active' : ''}`}
           >
             Knowledge

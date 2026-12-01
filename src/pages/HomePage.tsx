@@ -1,7 +1,9 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { withDemoMode } from '../data/backendHealth';
 import { useLanguage } from '../state/LanguageContext';
 
 export function HomePage() {
+  const { search } = useLocation();
   const { language } = useLanguage();
 
   const content =
@@ -25,7 +27,7 @@ export function HomePage() {
         <span className="home-placeholder__eyebrow">Learning Platform</span>
         <h1>{content.title}</h1>
         <p>{content.description}</p>
-        <Link className="home-placeholder__action" to="/learning">
+        <Link className="home-placeholder__action" to={withDemoMode('/learning', search)}>
           {content.action}
         </Link>
       </section>

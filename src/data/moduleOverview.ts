@@ -1,4 +1,4 @@
-import { BACKEND_API_BASE_URL } from './backendHealth';
+import { getBackendApiBaseUrl } from './backendHealth';
 import type { Language } from '../types/learning';
 
 export interface ModuleOverview {
@@ -15,7 +15,7 @@ export async function fetchModuleOverview(
   moduleSlug: string, language: Language, signal: AbortSignal,
 ): Promise<ModuleOverview | null> {
   const response = await fetch(
-    `${BACKEND_API_BASE_URL}/modules/${encodeURIComponent(moduleSlug)}/overview?lang=${encodeURIComponent(language)}`,
+    `${getBackendApiBaseUrl()}/modules/${encodeURIComponent(moduleSlug)}/overview?lang=${encodeURIComponent(language)}`,
     { signal, cache: 'no-store', headers: { Accept: 'application/json' } },
   );
   if (response.status === 404) return null;

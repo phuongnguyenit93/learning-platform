@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { GOOGLE_SIGN_IN_URL } from '../data/auth';
+import { getGoogleSignInUrl } from '../data/auth';
+import { withDemoMode } from '../data/backendHealth';
 import { topicFromPathname } from '../data/topicRoutes';
 import { useLanguage } from '../state/LanguageContext';
 import { useAuth } from '../state/useAuth';
@@ -58,7 +59,7 @@ function GoogleIcon() {
 }
 
 export function Header({ topicIconSrc = null }: { topicIconSrc?: string | null }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { language, toggleLanguage } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const { status, user, googleLoginEnabled, isLoggingOut, logoutFailed, logout, refresh } = useAuth();
@@ -85,19 +86,19 @@ export function Header({ topicIconSrc = null }: { topicIconSrc?: string | null }
       </div>
 
       <nav className="topbar__nav" aria-label="Primary navigation">
-        <NavLink to="/" end className={({ isActive }) => `topbar__nav-link${isActive ? ' is-active' : ''}`}>
+        <NavLink to={withDemoMode('/', search)} end className={({ isActive }) => `topbar__nav-link${isActive ? ' is-active' : ''}`}>
           {text.home}
         </NavLink>
-        <NavLink to="/learning" className={({ isActive }) => `topbar__nav-link${isActive ? ' is-active' : ''}`}>
+        <NavLink to={withDemoMode('/learning', search)} className={({ isActive }) => `topbar__nav-link${isActive ? ' is-active' : ''}`}>
           {text.learning}
         </NavLink>
-        <NavLink to="/sop" className={({ isActive }) => `topbar__nav-link${isActive ? ' is-active' : ''}`}>
+        <NavLink to={withDemoMode('/sop', search)} className={({ isActive }) => `topbar__nav-link${isActive ? ' is-active' : ''}`}>
           {text.sop}
         </NavLink>
-        <NavLink to="/project" className={({ isActive }) => `topbar__nav-link${isActive ? ' is-active' : ''}`}>
+        <NavLink to={withDemoMode('/project', search)} className={({ isActive }) => `topbar__nav-link${isActive ? ' is-active' : ''}`}>
           {text.project}
         </NavLink>
-        <NavLink to="/about-me" className={({ isActive }) => `topbar__nav-link${isActive ? ' is-active' : ''}`}>
+        <NavLink to={withDemoMode('/about-me', search)} className={({ isActive }) => `topbar__nav-link${isActive ? ' is-active' : ''}`}>
           {text.myCv}
         </NavLink>
       </nav>
@@ -139,7 +140,7 @@ export function Header({ topicIconSrc = null }: { topicIconSrc?: string | null }
               {logoutFailed && <span className="header-auth__feedback" role="alert">{text.logoutFailed}</span>}
             </div>
           ) : status === 'anonymous' && googleLoginEnabled ? (
-            <a className="header-auth__google" href={GOOGLE_SIGN_IN_URL}>
+            <a className="header-auth__google" href={getGoogleSignInUrl(search)}>
               <GoogleIcon />
               <span>{text.signIn}</span>
             </a>

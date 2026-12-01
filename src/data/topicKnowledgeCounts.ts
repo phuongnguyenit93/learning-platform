@@ -1,4 +1,4 @@
-import { BACKEND_API_BASE_URL } from './backendHealth';
+import { getBackendApiBaseUrl } from './backendHealth';
 import type { Language } from '../types/learning';
 
 /** Published, localized lesson counts for all visible Modules of a Topic. */
@@ -6,7 +6,7 @@ export async function fetchTopicKnowledgeCounts(
   topicId: number, language: Language, signal: AbortSignal,
 ): Promise<Record<string, number>> {
   const response = await fetch(
-    BACKEND_API_BASE_URL + '/topics/' + topicId + '/knowledge-counts?lang=' + encodeURIComponent(language),
+    getBackendApiBaseUrl() + '/topics/' + topicId + '/knowledge-counts?lang=' + encodeURIComponent(language),
     { signal, cache: 'no-store', headers: { Accept: 'application/json' } },
   );
   if (!response.ok) throw new Error('Topic Knowledge counts returned HTTP ' + response.status);

@@ -7,7 +7,11 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { LearningLayout } from '../../src/pages/LearningLayout';
 import { OverviewPage } from '../../src/pages/OverviewPage';
 import { TopicStructurePage } from '../../src/pages/TopicStructurePage';
-import { BACKEND_API_BASE_URL } from '../../src/data/backendHealth';
+import {
+  BACKEND_API_BASE_URL, MYSQL_BACKEND_API_BASE_URL,
+  getBackendApiBaseUrl, getBackendOrigin, isDemoMode, withDemoMode,
+} from '../../src/data/backendHealth';
+import { getGoogleSignInUrl } from '../../src/data/auth';
 import { TopicIndexRedirect } from '../../src/pages/TopicIndexRedirect';
 import {
   isTopicKnowledgePath,
@@ -101,6 +105,25 @@ async function withApp(path: string, verify: (host: HTMLElement) => Promise<void
 }
 
 const pathOf = (host: HTMLElement) => host.querySelector('[data-testid="pathname"]')?.textContent;
+
+test('demoMode presence selects MySQL for all API and OAuth requests', () => {
+  assert.equal(getBackendApiBaseUrl(''), BACKEND_API_BASE_URL);
+  assert.equal(getBackendApiBaseUrl('?tab=knowledge'), BACKEND_API_BASE_URL);
+  for (const search of ['?demoMode', '?demoMode=', '?demoMode=false', '?tab=knowledge&demoMode']) {
+    assert.equal(isDemoMode(search), true);
+    assert.equal(getBackendApiBaseUrl(search), MYSQL_BACKEND_API_BASE_URL);
+    assert.equal(getBackendOrigin(search), new URL(MYSQL_BACKEND_API_BASE_URL).origin);
+    assert.equal(getGoogleSignInUrl(search), 'https://api-demo.nguyendodinhphuong.name.vn/oauth2/authorization/google');
+  }
+  assert.equal(getGoogleSignInUrl(''), 'https://api.nguyendodinhphuong.name.vn/oauth2/authorization/google');
+});
+
+test('internal navigation preserves presence-only demoMode and unrelated params', () => {
+  assert.equal(withDemoMode('/learning/java/knowledge', '?demoMode'), '/learning/java/knowledge?demoMode');
+  assert.equal(withDemoMode('/learning?tab=knowledge#part1', '?demoMode=false'), '/learning?tab=knowledge&demoMode#part1');
+  assert.equal(withDemoMode('/learning?demoMode&tab=reference', '?demoMode'), '/learning?demoMode&tab=reference');
+  assert.equal(withDemoMode('/learning', '?tab=knowledge'), '/learning');
+});
 
 test('topic route helpers preserve topic slug and reject malformed paths', () => {
   assert.equal(topicOverviewPath('nextjs'), '/learning/nextjs/overview');
